@@ -137,6 +137,7 @@ var (
 	cardFaceCache  = map[string]*ebiten.Image{}
 	cachedCardBack *ebiten.Image
 	cardShadow     *ebiten.Image
+	cachedBg       *ebiten.Image
 )
 
 func newDeck() []Card {
@@ -697,11 +698,24 @@ func (g *Game) Draw(screen *ebiten.Image) {
 }
 
 func drawBackground(screen *ebiten.Image) {
-	screen.Fill(tableColor)
-	vector.DrawFilledRect(screen, 0, 0, tableCenterX*2, 100, tableHighlight, true)
-	vector.DrawFilledRect(screen, 0, 100, tableCenterX*2, 6, accentColor, true)
-	vector.DrawFilledRect(screen, 40, 130, 560, 300, tableShadow, true)
-	vector.DrawFilledRect(screen, 32, 122, 576, 316, tableGlow, true)
+	bg := backgroundImage()
+	if bg != nil {
+		screen.DrawImage(bg, nil)
+	}
+}
+
+func backgroundImage() *ebiten.Image {
+	if cachedBg != nil {
+		return cachedBg
+	}
+	img := ebiten.NewImage(windowWidth, windowHeight)
+	img.Fill(tableColor)
+	vector.DrawFilledRect(img, 0, 0, tableCenterX*2, 100, tableHighlight, true)
+	vector.DrawFilledRect(img, 0, 100, tableCenterX*2, 6, accentColor, true)
+	vector.DrawFilledRect(img, 40, 130, 560, 300, tableShadow, true)
+	vector.DrawFilledRect(img, 32, 122, 576, 316, tableGlow, true)
+	cachedBg = img
+	return cachedBg
 }
 
 func (g *Game) drawHeader(screen *ebiten.Image) {
